@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Catalogo Aideasport | NeverSecond &amp; Rejoy</title>
+<style>
+  :root{
+    --brand-dark:#0d1b2a;
+    --brand-accent:#ff6b00;
+    --brand-accent-2:#00b4d8;
+    --bg:#f4f6f8;
+    --card-bg:#ffffff;
+    --text:#1b1f23;
+    --muted:#6b7280;
+    --border:#e5e7eb;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+    background:var(--bg);
+    color:var(--text);
+  }
+  header{
+    position:sticky;
+    top:0;
+    z-index:50;
+    background:var(--brand-dark);
+    color:#fff;
+    padding:14px 20px;
+    box-shadow:0 2px 10px rgba(0,0,0,.15);
+  }
+  .header-row{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    max-width:1200px;
+    margin:0 auto;
+  }
+  .header-row img.logo{
+    height:44px;
+    width:auto;
+    border-radius:6px;
+    background:#fff;
+    padding:4px;
+  }
+  .header-row h1{
+    font-size:18px;
+    margin:0;
+    font-weight:700;
+    letter-spacing:.3px;
+  }
+  .header-row h1 span{
+    display:block;
+    font-size:12px;
+    font-weight:400;
+    color:#b8c4d0;
+  }
+  .search-wrap{
+    max-width:1200px;
+    margin:14px auto 0;
+  }
+  #searchInput{
+    width:100%;
+    padding:11px 16px;
+    border-radius:10px;
+    border:none;
+    font-size:15px;
+    outline:none;
+  }
+  .filters{
+    max-width:1200px;
+    margin:12px auto 0;
+    display:flex;
+    gap:8px;
+    overflow-x:auto;
+    padding-bottom:4px;
+    scrollbar-width:thin;
+  }
+  .filters::-webkit-scrollbar{height:5px;}
+  .filters::-webkit-scrollbar-thumb{background:rgba(255,255,255,.25);border-radius:3px;}
+  .filter-pill{
+    flex:0 0 auto;
+    padding:7px 16px;
+    border-radius:999px;
+    background:rgba(255,255,255,.08);
+    border:1px solid rgba(255,255,255,.2);
+    color:#fff;
+    font-size:13px;
+    cursor:pointer;
+    white-space:nowrap;
+    transition:.15s;
+  }
+  .filter-pill:hover{background:rgba(255,255,255,.18);}
+  .filter-pill.active{
+    background:var(--brand-accent);
+    border-color:var(--brand-accent);
+    font-weight:600;
+  }
+  main{
+    max-width:1200px;
+    margin:24px auto;
+    padding:0 20px 60px;
+  }
+  #resultCount{
+    color:var(--muted);
+    font-size:13px;
+    margin-bottom:14px;
+  }
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(230px,1fr));
+    gap:18px;
+  }
+  .card{
+    background:var(--card-bg);
+    border:1px solid var(--border);
+    border-radius:14px;
+    overflow:hidden;
+    display:flex;
+    flex-direction:column;
+    transition:transform .15s, box-shadow .15s;
+  }
+  .card:hover{
+    transform:translateY(-3px);
+    box-shadow:0 10px 24px rgba(0,0,0,.08);
+  }
+  .card-photo{
+    position:relative;
+    height:160px;
+    background:linear-gradient(135deg,#eef2f5,#dfe6ec);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    overflow:hidden;
+  }
+  .card-photo img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+  }
+  .card-photo .no-photo{
+    color:#a9b3bc;
+    font-size:12px;
+    text-align:center;
+    padding:10px;
+  }
+  .badge{
+    position:absolute;
+    top:10px;
+    left:10px;
+    background:var(--brand-accent);
+    color:#fff;
+    font-size:11px;
+    font-weight:700;
+    padding:4px 10px;
+    border-radius:999px;
+    text-transform:uppercase;
+    letter-spacing:.3px;
+  }
+  .card-body{
+    padding:14px 14px 16px;
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+    flex:1;
+  }
+  .card-title{
+    font-size:14.5px;
+    font-weight:600;
+    line-height:1.3;
+    min-height:38px;
+  }
+  .card-meta{
+    font-size:12.5px;
+    color:var(--muted);
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px;
+  }
+  .card-meta span{
+    background:#f1f3f5;
+    padding:2px 8px;
+    border-radius:6px;
+  }
+  .card-footer{
+    margin-top:auto;
+    display:flex;
+    align-items:flex-end;
+    justify-content:space-between;
+    padding-top:8px;
+    border-top:1px dashed var(--border);
+  }
+  .price{
+    font-size:19px;
+    font-weight:800;
+    color:var(--brand-dark);
+  }
+  .price small{
+    display:block;
+    font-size:11px;
+    font-weight:400;
+    color:var(--muted);
+  }
+  .sku{
+    font-size:10.5px;
+    color:#9aa4ad;
+    text-align:right;
+  }
+  #emptyState{
+    display:none;
+    text-align:center;
+    color:var(--muted);
+    padding:60px 20px;
+  }
+  #loadingState{
+    text-align:center;
+    color:var(--muted);
+    padding:60px 20px;
+  }
+  footer{
+    text-align:center;
+    color:var(--muted);
+    font-size:12px;
+    padding:20px;
+  }
+  @media (max-width:480px){
+    .header-row h1{font-size:15px;}
+    .card-photo{height:130px;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-row">
+    <img class="logo" src="https://lh3.googleusercontent.com/d/12-b1hkb8C2S9YhXHaOIeT6BxIezD_yqS=w200" alt="Aideasport">
+    <h1>Aideasport<span>Catalogo de precios &mdash; NeverSecond &amp; Rejoy</span></h1>
+  </div>
+  <div class="search-wrap">
+    <input id="searchInput" type="text" placeholder="Buscar por nombre, SKU o codigo de barras...">
+  </div>
+  <div class="filters" id="filters">
+    <div class="filter-pill active" data-cat="__all__">Todos</div>
+  </div>
+</header>
+
+<main>
+  <div id="loadingState">Cargando catalogo...</div>
+  <div id="resultCount" style="display:none;"></div>
+  <div class="grid" id="grid"></div>
+  <div id="emptyState">No se encontraron productos con ese criterio.</div>
+</main>
+
+<footer>Aideasport &middot; Distribuidor oficial NeverSecond y Rejoy en Colombia</footer>
+
+<script>
+  const SHEET_ID = "1CK3YJ_6ucvTnmZ-0JHzmIko85kttjbFgbXRJJvTn-Is";
+  const GVIZ_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json;responseHandler:handleGvizResponse&gid=0`;
+
+  let ALL_PRODUCTS = [];
+  let ACTIVE_CATEGORY = "__all__";
+
+  function driveToLh3(url){
+    if(!url) return "";
+    const m = url.match(/[-\w]{25,}/);
+    if(m && url.includes("drive.google.com")){
+      return `https://lh3.googleusercontent.com/d/${m[0]}=w600`;
+    }
+    return url;
+  }
+
+  function formatCOP(n){
+    if(n === null || n === undefined || n === "") return "";
+    const num = typeof n === "number" ? n : parseFloat(String(n).replace(/[^\d.-]/g,""));
+    if(isNaN(num)) return n;
+    return "$" + num.toLocaleString("es-CO", {maximumFractionDigits:0});
+  }
+
+  function handleGvizResponse(res){
+    try{
+      const cols = res.table.cols.map(c => (c.label || "").trim());
+      const idx = {
+        categoria: cols.indexOf("Categoria"),
+        sabor: cols.indexOf("Sabor/Variante"),
+        tamano: cols.indexOf("Tamano"),
+        referencia: cols.indexOf("Referencia"),
+        pvp: cols.indexOf("PVP Sugerido"),
+        pu: cols.indexOf("PU"),
+        foto: cols.indexOf("Foto"),
+        sku: cols.indexOf("SKU"),
+        barras: cols.indexOf("Codigo Barras"),
+      };
+
+      ALL_PRODUCTS = res.table.rows.map(r => {
+        const v = i => (r.c[i] && r.c[i].v !== null && r.c[i].v !== undefined) ? r.c[i].v : "";
+        return {
+          categoria: v(idx.categoria),
+          sabor: v(idx.sabor),
+          tamano: v(idx.tamano),
+          referencia: v(idx.referencia),
+          pvp: v(idx.pvp),
+          pu: v(idx.pu),
+          foto: driveToLh3(v(idx.foto)),
+          sku: v(idx.sku),
+          barras: v(idx.barras),
+        };
+      }).filter(p => p.referencia);
+
+      buildFilters();
+      renderGrid();
+      document.getElementById("loadingState").style.display = "none";
+      document.getElementById("resultCount").style.display = "block";
+    }catch(e){
+      document.getElementById("loadingState").textContent = "Error cargando el catalogo. Intenta recargar la pagina.";
+      console.error(e);
+    }
+  }
+
+  function buildFilters(){
+    const cats = [...new Set(ALL_PRODUCTS.map(p => p.categoria).filter(Boolean))];
+    const wrap = document.getElementById("filters");
+    cats.forEach(cat => {
+      const pill = document.createElement("div");
+      pill.className = "filter-pill";
+      pill.textContent = cat;
+      pill.dataset.cat = cat;
+      pill.addEventListener("click", () => {
+        ACTIVE_CATEGORY = cat;
+        document.querySelectorAll(".filter-pill").forEach(p => p.classList.remove("active"));
+        pill.classList.add("active");
+        renderGrid();
+      });
+      wrap.appendChild(pill);
+    });
+    document.querySelector('.filter-pill[data-cat="__all__"]').addEventListener("click", (e) => {
+      ACTIVE_CATEGORY = "__all__";
+      document.querySelectorAll(".filter-pill").forEach(p => p.classList.remove("active"));
+      e.target.classList.add("active");
+      renderGrid();
+    });
+  }
+
+  function matchesSearch(p, term){
+    if(!term) return true;
+    term = term.toLowerCase();
+    return (p.referencia + " " + p.sku + " " + p.barras + " " + p.sabor).toLowerCase().includes(term);
+  }
+
+  function renderGrid(){
+    const term = document.getElementById("searchInput").value.trim();
+    const filtered = ALL_PRODUCTS.filter(p =>
+      (ACTIVE_CATEGORY === "__all__" || p.categoria === ACTIVE_CATEGORY) &&
+      matchesSearch(p, term)
+    );
+
+    const grid = document.getElementById("grid");
+    grid.innerHTML = "";
+    document.getElementById("resultCount").textContent = `${filtered.length} producto${filtered.length===1?"":"s"} encontrado${filtered.length===1?"":"s"}`;
+    document.getElementById("emptyState").style.display = filtered.length ? "none" : "block";
+
+    filtered.forEach(p => {
+      const card = document.createElement("div");
+      card.className = "card";
+      card.innerHTML = `
+        <div class="card-photo">
+          ${p.badge_skip ? "" : `<span class="badge">${p.categoria || ""}</span>`}
+          ${p.foto ? `<img src="${p.foto}" alt="${p.referencia}" loading="lazy" onerror="this.parentElement.innerHTML+='<div class=\\'no-photo\\'>Sin foto disponible</div>'; this.remove();">` : `<div class="no-photo">Sin foto disponible</div>`}
+        </div>
+        <div class="card-body">
+          <div class="card-title">${p.referencia}</div>
+          <div class="card-meta">
+            ${p.sabor ? `<span>${p.sabor}</span>` : ""}
+            ${p.tamano ? `<span>${p.tamano}</span>` : ""}
+          </div>
+          <div class="card-footer">
+            <div class="price">${formatCOP(p.pvp)}<small>${p.pu ? "PU: " + formatCOP(p.pu) : ""}</small></div>
+            <div class="sku">SKU ${p.sku}${p.barras ? "<br>" + p.barras : ""}</div>
+          </div>
+        </div>
+      `;
+      grid.appendChild(card);
+    });
+  }
+
+  document.getElementById("searchInput").addEventListener("input", renderGrid);
+
+  const script = document.createElement("script");
+  script.src = GVIZ_URL;
+  document.body.appendChild(script);
+</script>
+
+</body>
+</html>
